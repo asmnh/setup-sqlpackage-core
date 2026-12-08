@@ -2,7 +2,7 @@ name: 'Set up sqlpackage tool for .NET Core'
 description: 'Sets up sqlpackage commandline tool for .NET Core build chain on Linux'
 inputs:
   version:
-    description: 'SQLPackage tool version'
+    description: 'Legacy input. The action installs the current Microsoft SqlPackage release.'
     required: false
     default: '20.x'
   export:
@@ -22,8 +22,13 @@ outputs:
 runs:
   using: 'composite'
   steps:
-  - run: ${{ github.action_path }}/install_dependencies.sh '${{ inputs.version }}'
+  - run: '"$ACTION_PATH/install_dependencies.sh"'
     shell: bash
+    env:
+      ACTION_PATH: ${{ github.action_path }}
   - id: setup
-    run: ${{ github.action_path }}/setup_sqlpackage.sh '${{ inputs.export }}'
+    run: '"$ACTION_PATH/setup_sqlpackage.sh" "$EXPORT_PATH"'
     shell: bash
+    env:
+      ACTION_PATH: ${{ github.action_path }}
+      EXPORT_PATH: ${{ inputs.export }}
