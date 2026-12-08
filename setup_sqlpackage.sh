@@ -1,41 +1,23 @@
 #!/bin/bash
+set -euo pipefail
 
-# see: https://docs.microsoft.com/en-us/sql/tools/sqlpackage/sqlpackage-download?view=sql-server-ver15#get-sqlpackage-net-core-for-linux
+# https://learn.microsoft.com/en-us/sql/tools/sqlpackage/sqlpackage-download
+# Microsoft SqlPackage 170.6.60.2, Linux x64.
+archive_url=https://download.microsoft.com/download/79947157-18ea-4d8e-88af-c0906e8ee413/sqlpackage-linux-x64-en-170.6.60.2.zip
+install_dir=$(mktemp -d)
+trap 'rm -rf -- "$install_dir"' EXIT
+archive="$install_dir/sqlpackage.zip"
+package_dir="$install_dir/sqlpackage"
+executable="$package_dir/sqlpackage"
 
-download_link="https://go.microsoft.com/fwlink/?linkid=2157202"
+wget --quiet -O "$archive" "$archive_url"
+unzip -q "$archive" -d "$package_dir"
+rm -- "$archive"
+chmod +x "$executable"
+version=$("$executable" /version)
 
-tempdir=$(mktemp -d)
-tempfile="${tempdir}/sqlpackage.zip"
-unpackdir="${tempdir}/sqlpackage"
-
-function cleanup {
-  rm -r "${tempdir}"
-}
-
-echo "Downloading sqlpackage archive to ${tempfile}"
-wget -O "${tempfile}" "${download_link}" || (echo "SQLPackage download failed" && exit 1)
-
-echo "Unpacking"
-mkdir -p "${unpackdir}"
-unzip "${tempfile}" -d "${unpackdir}" || (echo "Failed to unpack SQLPackage" && cleanup && exit 1)
-
-if [[ ! -f "${unpackdir}/sqlpackage" ]] ; then
-  echo "SQLPackage error: invalid archive format - missing sqlpackage file"
-  cleanup
-  exit 1
+if [[ "${1:-true}" == true ]]; then
+  printf '%s\n' "$package_dir" >> "$GITHUB_PATH"
 fi
-
-rm "${tempfile}"
-
-echo "Adding to PATH"
-chmod +x "${unpackdir}/sqlpackage"
-"${unpackdir}/sqlpackage" /version || (echo "Error: failed to check sqlpackage version" && cleanup && exit 1)
-
-echo "SQLPackage successfully installed, exporting PATH"
-if [[ "$1" == "true" ]] ; then
-  export PATH="${PATH}:${unpackdir}"
-  echo "${unpackdir}" >> $GITHUB_PATH
-fi
-echo "::set-output name=path::${unpackdir}"
-echo "::set-output name=executable::${unpackdir}/sqlpackage"
-echo "::set-output name=version::$("${unpackdir}/sqlpackage" /version)"
+printf 'path=%s\nexecutable=%s\nversion=%s\n' "$package_dir" "$executable" "$version" >> "$GITHUB_OUTPUT"
+trap - EXIT

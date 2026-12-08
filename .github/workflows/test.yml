@@ -8,41 +8,38 @@ on:
   release:
     types: [published, created]
 
+permissions:
+  contents: read
+
 jobs:
   test_execution:
     runs-on: ubuntu-latest
-
     strategy:
       matrix:
-        sql-version:
-          - 14.x
-          - 16.x
-          - 17.x
-          - 18.x
-          - 20.x
-        export:
-          - 'true'
-          - 'false'
-
+        export: ['true', 'false']
     steps:
-      - uses: actions/setup-dotnet@v1
+      - uses: actions/checkout@v6
         with:
-          dotnet-version: '5.0.x'
-      - uses: actions/checkout@v2
-      - name: Install dependencies
-        run: ./install_dependencies.sh ${{ matrix.sql-version }}
-      - name: Setup sqlpackage
+          persist-credentials: false
+      - name: Set up SqlPackage
         id: setup
-        # Runs setup with exported
-        run: ./setup_sqlpackage.sh ${{ matrix.export }}
-      - name: Test output path
+        uses: ./
+        with:
+          export: ${{ matrix.export }}
+      - name: Verify the installation
+        env:
+          SQLPACKAGE_DIR: ${{ steps.setup.outputs.path }}
+          SQLPACKAGE_EXECUTABLE: ${{ steps.setup.outputs.executable }}
+          SQLPACKAGE_VERSION: ${{ steps.setup.outputs.version }}
+          EXPORT_PATH: ${{ matrix.export }}
         run: |
-          [[ "$("${{ steps.setup.outputs.path }}/sqlpackage" /version)" == "${{ steps.setup.outputs.version }}" ]] || ( echo "Version output not properly set" && exit 1 )
-      - name: Test output executable
-        run: |
-          [[ "$("${{ steps.setup.outputs.executable }}" /version)" == "${{ steps.setup.outputs.version }}" ]] || ( echo "Version output not properly set" && exit 1 )
-      - name: Test PATH
-        if: matrix.export == 'true'
-        run: |
-          [[ "$(sqlpackage /version)" == "${{ steps.setup.outputs.version }}" ]] || ( echo "Version output not properly set" && exit 1 )
-
+          set -euo pipefail
+          [[ -n "$SQLPACKAGE_VERSION" ]]
+          [[ "$SQLPACKAGE_EXECUTABLE" == "$SQLPACKAGE_DIR/sqlpackage" ]]
+          [[ "$("$SQLPACKAGE_EXECUTABLE" /version)" == "$SQLPACKAGE_VERSION" ]]
+          if [[ "$EXPORT_PATH" == true ]]; then
+            [[ "$(command -v sqlpackage)" == "$SQLPACKAGE_EXECUTABLE" ]]
+            [[ "$(sqlpackage /version)" == "$SQLPACKAGE_VERSION" ]]
+          else
+            [[ ":$PATH:" != *":$SQLPACKAGE_DIR:"* ]]
+          fi

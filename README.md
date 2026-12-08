@@ -1,6 +1,6 @@
 # Setup SQL Server SQLPackage tool on Linux runner
 
-Sets up [SQLPackage](https://docs.microsoft.com/en-us/sql/tools/sqlpackage/sqlpackage-download?view=sql-server-ver15#get-sqlpackage-net-core-for-linux) commandline tool for Linux runner - .NET Core version.
+Sets up [SQLPackage](https://learn.microsoft.com/en-us/sql/tools/sqlpackage/sqlpackage-download) commandline tool for Linux runner - .NET Core version.
 
 ## Configuration
 
@@ -8,11 +8,7 @@ Sets up [SQLPackage](https://docs.microsoft.com/en-us/sql/tools/sqlpackage/sqlpa
 
 #### version
 
-SQL Server version for runner to choose. Should match SQL Server that will be connected to using `sqlpackage` command.
-
-You can specify full version or a version placeholder, only major version number is taken into account.
-
-Default: `20.x`
+This legacy input is accepted for compatibility. The action installs the Microsoft SqlPackage release pinned in `setup_sqlpackage.sh`.
 
 #### export
 
