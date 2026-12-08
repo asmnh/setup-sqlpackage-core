@@ -8,7 +8,7 @@ Sets up [SQLPackage](https://learn.microsoft.com/en-us/sql/tools/sqlpackage/sqlp
 
 #### version
 
-This legacy input is accepted for compatibility. The action installs the current Linux SqlPackage release from Microsoft.
+This legacy input is accepted for compatibility. The action installs the Microsoft SqlPackage release pinned in `setup_sqlpackage.sh`.
 
 #### export
 

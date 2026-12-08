@@ -2,7 +2,7 @@ name: 'Set up sqlpackage tool for .NET Core'
 description: 'Sets up sqlpackage commandline tool for .NET Core build chain on Linux'
 inputs:
   version:
-    description: 'Legacy input. The action installs the current Microsoft SqlPackage release.'
+    description: 'Legacy input. The action installs its pinned Microsoft SqlPackage release.'
     required: false
     default: '20.x'
   export:
